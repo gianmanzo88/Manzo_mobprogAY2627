@@ -1,3 +1,2 @@
-# manzo_mobprog
-
-A new Flutter project.
+Lab Activity 2: Laboratory Discussion
+In this activity, I learned how to manage multiple posts and notifications using scrollable list widgets. I added dynamic post values, additional navigation items, and a dynamic AppBar. I also customized my application by naming it Tambayan and applying an Emerald Green color palette. I encountered errors involving undefined widgets, incorrect parameters, and image paths, which I resolved through debugging and correcting my source code.
