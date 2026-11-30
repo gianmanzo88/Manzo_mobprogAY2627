@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../constants.dart';
+import '../widgets/custom_text.dart';
 import 'newsfeed_screen.dart';
+import 'package:manzo_mobprog/screens/notification_screen.dart' as notif;
  
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -14,6 +16,14 @@ class _HomeScreenState extends State<HomeScreen> {
  
   final PageController pageController = PageController();
  
+  final List<String> titles = [
+  APP_NAME.toLowerCase(),
+  'Friends',
+  'Videos',
+  'Notifications',
+  'Profile',
+];
+ 
   @override
   void dispose() {
     pageController.dispose();
@@ -23,44 +33,53 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F5F5),
- 
+      backgroundColor: FB_TEXT_COLOR_WHITE,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: FB_TEXT_COLOR_WHITE,
         elevation: 2,
-        title: const Text(
-          'facebook',
-          style: TextStyle(
-            fontSize: 25,
-            color: FB_PRIMARY,
-            fontWeight: FontWeight.bold,
-          ),
+        title: CustomText(
+          text: titles[selectedIndex],
+          fontSize: 25,
+          color: FB_PRIMARY,
+          fontWeight: FontWeight.bold,
         ),
       ),
- 
       body: PageView(
         controller: pageController,
-        onPageChanged: (index) {
+        onPageChanged: (page) {
           setState(() {
-            selectedIndex = index;
+            selectedIndex = page;
           });
         },
-        children: const [
+        children: [
           NewsFeedScreen(),
- 
           Center(
             child: Text(
-              'Notifications',
+              'Friends',
+              style: TextStyle(fontSize: 22),
+            ),
+          ),
+          Center(
+            child: Text(
+              'Videos',
+              style: TextStyle(fontSize: 22),
+            ),
+          ),
+          const notif.NotificationScreen(),
+          Center(
+            child: Text(
+              'Profile',
               style: TextStyle(fontSize: 22),
             ),
           ),
         ],
       ),
- 
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: selectedIndex,
-        selectedItemColor: FB_PRIMARY,
-        unselectedItemColor: Colors.grey,
+          bottomNavigationBar: BottomNavigationBar(
+      backgroundColor: Colors.white,
+      type: BottomNavigationBarType.fixed,
+      currentIndex: selectedIndex,
+      selectedItemColor: FB_PRIMARY,
+      unselectedItemColor: Colors.grey,
         onTap: (index) {
           setState(() {
             selectedIndex = index;
@@ -73,10 +92,21 @@ class _HomeScreenState extends State<HomeScreen> {
             icon: Icon(Icons.home),
             label: 'Home',
           ),
- 
+          BottomNavigationBarItem(
+            icon: Icon(Icons.people),
+            label: 'Friends',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.video_library),
+            label: 'Videos',
+          ),
           BottomNavigationBarItem(
             icon: Icon(Icons.notifications),
             label: 'Notifications',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.person),
+            label: 'Profile',
           ),
         ],
       ),

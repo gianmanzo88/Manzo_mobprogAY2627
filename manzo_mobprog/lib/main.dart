@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'screens/home_screen.dart';
 import 'screens/newsfeed_screen.dart';
+import 'constants.dart';
  
 void main() {
   runApp(const ManzoFacebook());
@@ -19,17 +20,18 @@ class ManzoFacebook extends StatelessWidget {
  
       builder: (context, child) {
         return MaterialApp(
-          debugShowCheckedModeBanner: false,
-          title: 'Facebook Replication',
- 
-          initialRoute: '/home',
- 
-          routes: {
-            '/home': (context) => const HomeScreen(),
-            '/newsfeed': (context) =>
-                const NewsFeedScreen(),
-          },
-        );
+        debugShowCheckedModeBanner: false,
+        title: APP_NAME,
+        theme: ThemeData(
+          primaryColor: FB_PRIMARY,
+          scaffoldBackgroundColor: FB_TEXT_COLOR_WHITE,
+          colorScheme: ColorScheme.fromSeed(
+            seedColor: FB_PRIMARY,
+          ),
+          useMaterial3: true,
+        ),
+        home: const HomeScreen(),
+      );
       },
     );
   }

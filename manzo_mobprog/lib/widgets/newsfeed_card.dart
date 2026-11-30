@@ -1,24 +1,26 @@
 import 'package:flutter/material.dart';
+import '../constants.dart';
+import 'custom_text.dart';
  
 class NewsFeedCard extends StatefulWidget {
-  const NewsFeedCard({
-    super.key,
-    required this.userName,
-    required this.postContent,
-    required this.numOfLikes,
-    required this.date,
-    this.hasImage = false,
-    this.imagePath,
-    this.avatarPath,
-  });
- 
   final String userName;
   final String postContent;
   final int numOfLikes;
   final String date;
   final bool hasImage;
   final String? imagePath;
-  final String? avatarPath;
+  final String? profileImage;
+ 
+ const NewsFeedCard({
+  super.key,
+  required this.userName,
+  required this.postContent,
+  required this.numOfLikes,
+  required this.date,
+  this.hasImage = false,
+  this.imagePath,
+  this.profileImage,
+});
  
   @override
   State<NewsFeedCard> createState() => _NewsFeedCardState();
@@ -26,15 +28,31 @@ class NewsFeedCard extends StatefulWidget {
  
 class _NewsFeedCardState extends State<NewsFeedCard> {
   bool isLiked = false;
+  late int likes;
   final TextEditingController commentController =
       TextEditingController();
  
   final List<String> comments = [];
+  final FocusNode commentFocusNode = FocusNode();
  
   @override
-  void dispose() {
-    commentController.dispose();
-    super.dispose();
+  void initState() {
+    super.initState();
+    likes = widget.numOfLikes;
+  }
+ 
+  @override
+void dispose() {
+  commentController.dispose();
+  commentFocusNode.dispose();
+  super.dispose();
+}
+ 
+  void toggleLike() {
+    setState(() {
+      isLiked = !isLiked;
+      likes += isLiked ? 1 : -1;
+    });
   }
  
   void addComment() {
@@ -51,134 +69,134 @@ class _NewsFeedCardState extends State<NewsFeedCard> {
   @override
   Widget build(BuildContext context) {
     return Card(
-      margin: const EdgeInsets.symmetric(
-        horizontal: 10,
-        vertical: 8,
-      ),
-      elevation: 2,
       color: Colors.white,
+      margin: const EdgeInsets.all(10),
+      elevation: 2,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+      ),
       child: Padding(
         padding: const EdgeInsets.all(12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
- 
-            // USER PROFILE
             Row(
               children: [
                 CircleAvatar(
-                  radius: 23,
-                  backgroundImage: widget.avatarPath != null
-                      ? AssetImage(widget.avatarPath!)
-                      : null,
-                  child: widget.avatarPath == null
-                      ? const Icon(Icons.person)
-                      : null,
-                ),
- 
+  radius: 22,
+ backgroundColor: FB_PRIMARY,
+  backgroundImage: widget.profileImage != null
+      ? AssetImage(widget.profileImage!)
+      : null,
+  child: widget.profileImage == null
+      ? Text(
+          widget.userName[0].toUpperCase(),
+          style: const TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.bold,
+          ),
+        )
+      : null,
+),
                 const SizedBox(width: 10),
- 
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment:
-                        CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        widget.userName,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 16,
-                        ),
+                Column(
+                  crossAxisAlignment:
+                      CrossAxisAlignment.start,
+                  children: [
+                    CustomText(
+                      text: widget.userName,
+                      fontSize: 16,
+                      color: Colors.black,
+                      fontWeight: FontWeight.bold,
+                    ),
+                    Text(
+                      widget.date,
+                      style: const TextStyle(
+                        color: Colors.grey,
+                        fontSize: 12,
                       ),
-                      Text(
-                        widget.date,
-                        style: const TextStyle(
-                          color: Colors.grey,
-                          fontSize: 12,
-                        ),
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
- 
+                const Spacer(),
                 const Icon(Icons.more_horiz),
               ],
             ),
  
-            const SizedBox(height: 15),
+            const SizedBox(height: 12),
  
-            // POST CONTENT
-            Text(
-              widget.postContent,
-              style: const TextStyle(fontSize: 14),
-            ),
+            Text(widget.postContent),
  
             const SizedBox(height: 10),
  
-            // OPTIONAL POST IMAGE
+            // Enhancement 1: Optional post image
             if (widget.hasImage)
-              widget.imagePath != null
-                  ? Image.asset(
-                      widget.imagePath!,
-                      width: double.infinity,
-                      height: 250,
-                      fit: BoxFit.cover,
-                    )
-                  : Container(
-                      width: double.infinity,
-                      height: 250,
-                      color: Colors.grey.shade200,
-                      child: const Icon(
+              ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: widget.imagePath != null
+                    ? Image.asset(
+                        widget.imagePath!,
+                        width: double.infinity,
+                        height: 220,
+                        fit: BoxFit.cover,
+                      )
+                    : Container(
+                        height: 220,
+                        width: double.infinity,
+                        color:FB_LIGHT_PRIMARY,
+                       child: const Icon(
                         Icons.image,
-                        size: 80,
-                        color: Colors.grey,
+                        size: 70,
+                        color: FB_SECONDARY,
                       ),
-                    ),
+                      ),
+              ),
  
             const SizedBox(height: 12),
  
-            // LIKE, COMMENT, SHARE
+            Text('$likes Likes'),
+ 
+            const Divider(),
+ 
+            // Enhancement 3: Widget-based buttons
             Row(
               mainAxisAlignment:
                   MainAxisAlignment.spaceAround,
               children: [
                 TextButton.icon(
-                  onPressed: () {
-                    setState(() {
-                      isLiked = !isLiked;
-                    });
-                  },
+                  onPressed: toggleLike,
                   icon: Icon(
                     isLiked
                         ? Icons.thumb_up
                         : Icons.thumb_up_outlined,
                     color: isLiked
-                        ? Colors.blue
+                        ? FB_PRIMARY
                         : Colors.grey,
                   ),
                   label: Text(
-                    '${widget.numOfLikes + (isLiked ? 1 : 0)}',
+                    'Like',
+                    style: TextStyle(
+                      color: isLiked
+                          ? FB_PRIMARY
+                          : Colors.grey,
+                    ),
                   ),
                 ),
- 
                 TextButton.icon(
                   onPressed: () {
-                    FocusScope.of(context).requestFocus(
-                      FocusNode(),
-                    );
+                    commentFocusNode.requestFocus();
                   },
-                  icon: const Icon(
-                    Icons.comment_outlined,
-                  ),
+                  icon: const Icon(Icons.comment_outlined),
                   label: const Text('Comment'),
                 ),
- 
                 TextButton.icon(
                   onPressed: () {
                     ScaffoldMessenger.of(context)
                         .showSnackBar(
                       const SnackBar(
-                        content: Text('Share clicked'),
+                        content: Text(
+                          'Share button clicked!',
+                        ),
                       ),
                     );
                   },
@@ -190,59 +208,48 @@ class _NewsFeedCardState extends State<NewsFeedCard> {
  
             const Divider(),
  
-            // COMMENT INPUT
             Row(
               children: [
                 const CircleAvatar(
-  radius: 16,
-  backgroundImage: AssetImage(
-    'assets/images/manzo.jpg',
-  ),
-),
+                radius: 16,
+                backgroundImage: AssetImage(
+                  'assets/images/manzo.jpg',
+                ),
+              ),
                 const SizedBox(width: 8),
- 
                 Expanded(
                   child: TextField(
+                    focusNode: commentFocusNode,
                     controller: commentController,
+                    onSubmitted: (_) => addComment(),
                     decoration: InputDecoration(
                       hintText: 'Write a comment...',
                       filled: true,
-                      fillColor: Colors.grey.shade100,
+                      fillColor: FB_TEXT_COLOR_WHITE,
                       border: OutlineInputBorder(
                         borderRadius:
                             BorderRadius.circular(25),
                         borderSide: BorderSide.none,
                       ),
+                      suffixIcon: IconButton(
+                        icon: const Icon(Icons.send),
+                        onPressed: addComment,
+                      ),
                     ),
-                    onSubmitted: (_) => addComment(),
                   ),
-                ),
- 
-                IconButton(
-                  onPressed: addComment,
-                  icon: const Icon(Icons.send),
                 ),
               ],
             ),
  
-            // DISPLAY COMMENTS
             for (final comment in comments)
               Padding(
                 padding: const EdgeInsets.only(top: 8),
-                child: Text(comment),
+                child: Text('• $comment'),
               ),
- 
-            const SizedBox(height: 8),
- 
-            Text(
-              'View comments (${comments.length})',
-              style: const TextStyle(
-                fontWeight: FontWeight.bold,
-              ),
-            ),
           ],
         ),
       ),
     );
   }
 }
+ 
