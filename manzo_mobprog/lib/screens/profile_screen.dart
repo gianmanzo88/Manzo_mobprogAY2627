@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../constants.dart';
 import '../widgets/post_card.dart';
+import '../widgets/custom_button.dart';
  
 class ProfileScreen extends StatefulWidget {
   final String name;
