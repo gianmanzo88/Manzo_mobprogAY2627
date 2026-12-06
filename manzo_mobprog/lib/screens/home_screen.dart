@@ -3,6 +3,7 @@ import '../constants.dart';
 import '../widgets/custom_text.dart';
 import 'newsfeed_screen.dart';
 import 'package:manzo_mobprog/screens/notification_screen.dart' as notif;
+import 'profile_screen.dart'; 
  
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -66,12 +67,15 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
           const notif.NotificationScreen(),
-          Center(
-            child: Text(
-              'Profile',
-              style: TextStyle(fontSize: 22),
-            ),
-          ),
+          ProfileScreen(
+          name: 'Gian Lawrence Manzo',
+          profileImage: 'assets/images/manzo.jpg',
+          coverImage: 'assets/images/cover.jpg',
+          followers: 950,
+          following: 280,
+          primaryColor: const Color(0xFF059669),
+          lightColor: const Color(0xFFA7F3D0),
+        )
         ],
       ),
           bottomNavigationBar: BottomNavigationBar(
